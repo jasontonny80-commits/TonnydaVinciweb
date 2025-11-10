@@ -1,0 +1,791 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Math Puzzle Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 98%;
+            max-width: 900px;
+            overflow: hidden;
+        }
+        
+        .screen {
+            padding: 30px;
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2575fc;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        h2 {
+            color: #6a11cb;
+            margin-bottom: 15px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block;
+            margin: 20px auto;
+            min-width: 100px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .difficulty-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .puzzle-container {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .equation {
+            font-size: 2rem;
+            text-align: left;
+            margin: -20px;
+            min-height: 70px;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        
+        .number-slot {
+            display: inline-block;
+            width: 20px;
+            height: 50px;
+            background-color: #222;
+            color: white;
+            text-align: center;
+            line-height: 50px;
+            margin: 0 5px;
+            border-radius: 5px;
+            padding: 0 10px;
+        }
+        
+        .multi-digit-slot {
+            min-width: 80px;
+        }
+        
+        .numbers-pool {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            text-align: center;
+            line-height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.2s;
+        }
+        
+        .number:hover {
+            transform: scale(1.1);
+        }
+        
+        .feedback {
+            text-align: center;
+            font-size: 1.2rem;
+            min-height: 30px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        .correct {
+            color: #28a745;
+        }
+        
+        .incorrect {
+            color: #dc3545;
+        }
+        
+        .level-info {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #6a11cb;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .instruction-list {
+            padding-left: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .instruction-list li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 5px;
+            vertical-align: middle;
+        }
+        
+        .fraction-slot {
+            width: 40px;
+            height: 40px;
+            background-color: #222;
+            color: white;
+            text-align: center;
+            line-height: 40px;
+            border-radius: 5px;
+        }
+        
+        .fraction-line {
+            width: 100%;
+            height: 2px;
+            background-color: #000;
+            margin: 2px 0;
+        }
+        
+        .operation {
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        
+        .reset-btn {
+            background: linear-gradient(to right, #ff9500, #ff5e3a);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Instruction Screen -->
+        <div id="instruction-screen" class="screen active">
+            <h1>Math Puzzle Challenge</h1>
+            <p>Welcome to the Math Puzzle Game! Test your arithmetic skills by solving equations.</p>
+            
+            <h2>How to Play:</h2>
+            <ol class="instruction-list">
+                <li>Drag numbers from the pool to the black spaces in the equations</li>
+                <li>You may need to drag multiple numbers to form multi-digit values</li>
+                <li>If the equation is correct, it will turn green and you'll proceed</li>
+                <li>If incorrect, the equation will turn red and you can try again</li>
+                <li>Complete all puzzles to advance to the next level</li>
+                <li>The game gets progressively harder with each level</li>
+            </ol>
+            
+            <p>Are you ready to challenge your math skills?</p>
+            <button class="btn" onclick="showScreen('level-screen')">Let's Play!</button>
+        </div>
+        
+        <!-- Level Selection Screen -->
+        <div id="level-screen" class="screen">
+            <h1>Choose Difficulty</h1>
+            <p>Select your preferred difficulty level. You can change this later.</p>
+            
+            <div class="difficulty-buttons">
+                <button class="btn" onclick="startGame('easy')">Easy</button>
+                <button class="btn" onclick="startGame('medium')">Medium</button>
+                <button class="btn" onclick="startGame('hard')">Hard</button>
+            </div>
+            
+            <button class="btn" onclick="showScreen('instruction-screen')">Back</button>
+        </div>
+        
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <h1>Math Puzzle Challenge</h1>
+            
+            <div class="level-info">
+                Level: <span id="level-display">1</span> | 
+                Puzzle: <span id="puzzle-display">1/5</span> |
+                Difficulty: <span id="difficulty-display">Easy</span>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+            
+            <div class="puzzle-container">
+                <div class="equation" id="equation">
+                    <!-- Equation will be generated here -->
+                </div>
+                
+                <div class="feedback" id="feedback"></div>
+                
+                <div class="numbers-pool" id="numbers-pool">
+                    <!-- Numbers will be generated here -->
+                </div>
+            </div>
+            
+            <button class="btn" id="check-button" onclick="checkAnswer()">Check Answer</button>
+            <button class="btn" onclick="resetPuzzle()">Reset Puzzle</button>
+            <button class="btn" onclick="showScreen('level-screen')">Change Difficulty</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let currentLevel = 1;
+        let currentPuzzle = 1;
+        let totalPuzzles = 5;
+        let difficulty = 'easy';
+        let currentEquation = {};
+        let filledSlots = {};
+        
+        // DOM Elements
+        const equationEl = document.getElementById('equation');
+        const feedbackEl = document.getElementById('feedback');
+        const levelDisplayEl = document.getElementById('level-display');
+        const puzzleDisplayEl = document.getElementById('puzzle-display');
+        const difficultyDisplayEl = document.getElementById('difficulty-display');
+        const progressBarEl = document.getElementById('progress-bar');
+        const numbersPoolEl = document.getElementById('numbers-pool');
+        
+        // Show the specified screen and hide others
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+        
+        // Start the game with selected difficulty
+        function startGame(selectedDifficulty) {
+            difficulty = selectedDifficulty;
+            currentLevel = 1;
+            currentPuzzle = 1;
+            difficultyDisplayEl.textContent = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+            showScreen('game-screen');
+            generatePuzzle();
+            updateProgress();
+        }
+        
+        // Generate a puzzle based on current level and difficulty
+        function generatePuzzle() {
+            levelDisplayEl.textContent = currentLevel;
+            puzzleDisplayEl.textContent = `${currentPuzzle}/${totalPuzzles}`;
+            
+            // Clear previous equation
+            equationEl.innerHTML = '';
+            numbersPoolEl.innerHTML = '';
+            feedbackEl.textContent = '';
+            feedbackEl.className = 'feedback';
+            filledSlots = {};
+            
+            // Generate equation based on difficulty and level
+            let num1, num2, result, operator;
+            const operators = ['+', '-', '×', '÷'];
+            let hiddenPositions = [];
+            
+            if (difficulty === 'easy') {
+                operator = operators[Math.floor(Math.random() * 2)]; // Only + or -
+                num1 = Math.floor(Math.random() * 10) + 1;
+                num2 = Math.floor(Math.random() * 10) + 1;
+                
+                if (operator === '+') {
+                    result = num1 + num2;
+                } else {
+                    // Ensure positive results for subtraction
+                    result = num1;
+                    num1 = num1 + num2;
+                }
+                
+                // Easy level: hide one number
+                hiddenPositions = [Math.floor(Math.random() * 3)];
+            } else if (difficulty === 'medium') {
+                operator = operators[Math.floor(Math.random() * 4)];
+                num1 = Math.floor(Math.random() * 20) + 1;
+                
+                if (operator === '+') {
+                    num2 = Math.floor(Math.random() * 20) + 1;
+                    result = num1 + num2;
+                } else if (operator === '-') {
+                    num2 = Math.floor(Math.random() * num1) + 1;
+                    result = num1 - num2;
+                } else if (operator === '×') {
+                    num2 = Math.floor(Math.random() * 10) + 1;
+                    result = num1 * num2;
+                } else {
+                    // Division - ensure integer result
+                    const divisors = getDivisors(num1);
+                    num2 = divisors[Math.floor(Math.random() * divisors.length)];
+                    result = num1 / num2;
+                    num1 = result * num2; // Adjust for display purposes
+                }
+                
+                // Medium level: hide one or two numbers
+                hiddenPositions = Math.random() > 0.5 ? 
+                    [Math.floor(Math.random() * 3)] : 
+                    [0, 1, 2].sort(() => 0.5 - Math.random()).slice(0, 2);
+            } else {
+                // Hard level: fractions and more complex operations
+                if (Math.random() > 0.5) {
+                    // Fraction operation
+                    operator = Math.random() > 0.5 ? '+' : '-';
+                    const denom1 = Math.floor(Math.random() * 5) + 2;
+                    const denom2 = Math.floor(Math.random() * 5) + 2;
+                    
+                    num1 = {
+                        numerator: Math.floor(Math.random() * (denom1 - 1)) + 1,
+                        denominator: denom1
+                    };
+                    
+                    num2 = {
+                        numerator: Math.floor(Math.random() * (denom2 - 1)) + 1,
+                        denominator: denom2
+                    };
+                    
+                    // Calculate result
+                    if (operator === '+') {
+                        result = addFractions(num1, num2);
+                    } else {
+                        result = subtractFractions(num1, num2);
+                    }
+                    
+                    // Hard level with fractions: hide multiple parts
+                    hiddenPositions = [0, 1, 2].sort(() => 0.5 - Math.random()).slice(0, 2);
+                    hiddenPositions.forEach(pos => {
+                        if (pos === 0) hiddenPositions.push('num1-numerator', 'num1-denominator');
+                        if (pos === 1) hiddenPositions.push('num2-numerator', 'num2-denominator');
+                        if (pos === 2) hiddenPositions.push('result-numerator', 'result-denominator');
+                    });
+                    
+                    // Filter out the original positions
+                    hiddenPositions = hiddenPositions.filter(pos => 
+                        typeof pos === 'string' || (pos !== 0 && pos !== 1 && pos !== 2));
+                } else {
+                    // Regular operation with larger numbers
+                    operator = operators[Math.floor(Math.random() * 4)];
+                    num1 = Math.floor(Math.random() * 50) + 10;
+                    
+                    if (operator === '+') {
+                        num2 = Math.floor(Math.random() * 50) + 10;
+                        result = num1 + num2;
+                    } else if (operator === '-') {
+                        num2 = Math.floor(Math.random() * num1);
+                        result = num1 - num2;
+                    } else if (operator === '×') {
+                        num2 = Math.floor(Math.random() * 12) + 1;
+                        result = num1 * num2;
+                    } else {
+                        // Division - ensure integer result
+                        num2 = Math.floor(Math.random() * 10) + 2;
+                        result = Math.floor(Math.random() * 10) + 2;
+                        num1 = result * num2;
+                    }
+                    
+                    // Hard level: hide two or three numbers
+                    hiddenPositions = [0, 1, 2].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 2) + 2);
+                }
+            }
+            
+            // Store the equation for validation
+            currentEquation = { 
+                num1, 
+                num2, 
+                result, 
+                operator, 
+                hiddenPositions,
+                isFraction: typeof num1 === 'object'
+            };
+            
+            // Build equation HTML
+            buildEquation();
+            
+            // Generate numbers for the pool
+            const numbers = generateNumbers();
+            numbers.forEach((num, index) => {
+                numbersPoolEl.appendChild(createDraggableNumber(num, index));
+            });
+        }
+        
+        // Build the equation HTML based on current equation
+        function buildEquation() {
+            const { num1, num2, result, operator, hiddenPositions, isFraction } = currentEquation;
+            
+            if (isFraction) {
+                // Fraction equation
+                equationEl.appendChild(createFractionElement(num1, hiddenPositions, 'num1'));
+                equationEl.appendChild(createOperatorElement(operator));
+                equationEl.appendChild(createFractionElement(num2, hiddenPositions, 'num2'));
+                equationEl.appendChild(createOperatorElement('='));
+                equationEl.appendChild(createFractionElement(result, hiddenPositions, 'result'));
+            } else {
+                // Regular equation
+                if (!hiddenPositions.includes(0)) equationEl.appendChild(createNumberElement(num1));
+                else equationEl.appendChild(createSlotElement('num1', num1, true));
+                
+                equationEl.appendChild(createOperatorElement(operator));
+                
+                if (!hiddenPositions.includes(1)) equationEl.appendChild(createNumberElement(num2));
+                else equationEl.appendChild(createSlotElement('num2', num2, true));
+                
+                equationEl.appendChild(createOperatorElement('='));
+                
+                if (!hiddenPositions.includes(2)) equationEl.appendChild(createNumberElement(result));
+                else equationEl.appendChild(createSlotElement('result', result, true));
+            }
+        }
+        
+        // Create a fraction element
+        function createFractionElement(fraction, hiddenPositions, prefix) {
+            const container = document.createElement('div');
+            container.className = 'fraction';
+            
+            const numerator = document.createElement('div');
+            if (hiddenPositions.includes(`${prefix}-numerator`)) {
+                numerator.appendChild(createSlotElement(`${prefix}-numerator`, fraction.numerator, false));
+            } else {
+                numerator.appendChild(createNumberElement(fraction.numerator));
+            }
+            
+            const line = document.createElement('div');
+            line.className = 'fraction-line';
+            
+            const denominator = document.createElement('div');
+            if (hiddenPositions.includes(`${prefix}-denominator`)) {
+                denominator.appendChild(createSlotElement(`${prefix}-denominator`, fraction.denominator, false));
+            } else {
+                denominator.appendChild(createNumberElement(fraction.denominator));
+            }
+            
+            container.appendChild(numerator);
+            container.appendChild(line);
+            container.appendChild(denominator);
+            
+            return container;
+        }
+        
+        // Create a number element for the equation
+        function createNumberElement(number) {
+            const span = document.createElement('span');
+            span.textContent = number;
+            return span;
+        }
+        
+        // Create an operator element for the equation
+        function createOperatorElement(operator) {
+            const span = document.createElement('span');
+            span.className = 'operation';
+            span.textContent = operator;
+            return span;
+        }
+        
+        // Create a slot for dragging numbers
+        function createSlotElement(id, correctValue, isMultiDigit) {
+            const slot = document.createElement('div');
+            slot.className = `number-slot ${isMultiDigit ? 'multi-digit-slot' : ''}`;
+            slot.id = `slot-${id}`;
+            slot.setAttribute('data-correct', correctValue);
+            slot.setAttribute('ondrop', 'drop(event)');
+            slot.setAttribute('ondragover', 'allowDrop(event)');
+            return slot;
+        }
+        
+        // Create a draggable number for the pool
+        function createDraggableNumber(number, id) {
+            const div = document.createElement('div');
+            div.className = 'number';
+            div.setAttribute('draggable', 'true');
+            div.setAttribute('ondragstart', 'drag(event)');
+            div.id = `num-${id}`;
+            div.textContent = number;
+            return div;
+        }
+        
+        // Generate numbers for the pool including the correct one and distractors
+        function generateNumbers() {
+            const { num1, num2, result, hiddenPositions, isFraction } = currentEquation;
+            const numbers = new Set();
+            
+            // Add correct numbers
+            if (isFraction) {
+                hiddenPositions.forEach(pos => {
+                    if (pos === 'num1-numerator') numbers.add(num1.numerator);
+                    if (pos === 'num1-denominator') numbers.add(num1.denominator);
+                    if (pos === 'num2-numerator') numbers.add(num2.numerator);
+                    if (pos === 'num2-denominator') numbers.add(num2.denominator);
+                    if (pos === 'result-numerator') numbers.add(result.numerator);
+                    if (pos === 'result-denominator') numbers.add(result.denominator);
+                });
+            } else {
+                if (hiddenPositions.includes(0)) addNumberAndDistractors(numbers, num1);
+                if (hiddenPositions.includes(1)) addNumberAndDistractors(numbers, num2);
+                if (hiddenPositions.includes(2)) addNumberAndDistractors(numbers, result);
+            }
+            
+            // Ensure we have at least 4 numbers in the pool
+            while (numbers.size < 4) {
+                numbers.add(Math.floor(Math.random() * 9) + 1);
+            }
+            
+            // Convert to array and shuffle
+            return shuffleArray(Array.from(numbers));
+        }
+        
+        // Add a number and its distractors to the set
+        function addNumberAndDistractors(numbersSet, number) {
+            numbersSet.add(number);
+            
+            // Add distractors - numbers close to the correct value but not equal
+            const numStr = number.toString();
+            if (numStr.length > 1) {
+                // For multi-digit numbers, add individual digits
+                for (const digit of numStr) {
+                    numbersSet.add(parseInt(digit));
+                }
+            } else {
+                // For single-digit numbers, add nearby numbers
+                const variation = Math.floor(Math.random() * 3) + 1;
+                numbersSet.add((number + variation) % 10 || 1);
+                numbersSet.add(Math.max(1, number - variation));
+            }
+        }
+        
+        // Check if the current answer is correct
+        function checkAnswer() {
+            // Check if all slots are filled
+            const { hiddenPositions, isFraction } = currentEquation;
+            
+            if (Object.keys(filledSlots).length < hiddenPositions.length) {
+                feedbackEl.textContent = 'Please fill in all empty slots!';
+                feedbackEl.className = 'feedback incorrect';
+                return;
+            }
+            
+            // Validate the equation
+            let isCorrect = true;
+            
+            if (isFraction) {
+                // Validate fraction equation
+                const { num1, num2, result, operator } = currentEquation;
+                
+                // Check each filled slot
+                for (const slotId in filledSlots) {
+                    const userValue = filledSlots[slotId];
+                    const correctValue = parseInt(document.getElementById(slotId).getAttribute('data-correct'));
+                    
+                    if (userValue !== correctValue) {
+                        isCorrect = false;
+                        break;
+                    }
+                }
+            } else {
+                // Validate regular equation
+                const { num1, num2, result, operator } = currentEquation;
+                
+                // Reconstruct the equation with user values
+                let userNum1 = hiddenPositions.includes(0) ? getMultiDigitValue('num1') : num1;
+                let userNum2 = hiddenPositions.includes(1) ? getMultiDigitValue('num2') : num2;
+                let userResult = hiddenPositions.includes(2) ? getMultiDigitValue('result') : result;
+                
+                // Calculate the expected result
+                let expectedResult;
+                if (operator === '+') expectedResult = userNum1 + userNum2;
+                else if (operator === '-') expectedResult = userNum1 - userNum2;
+                else if (operator === '×') expectedResult = userNum1 * userNum2;
+                else if (operator === '÷') expectedResult = userNum1 / userNum2;
+                
+                // Check if the equation is correct
+                isCorrect = Math.abs(userResult - expectedResult) < 0.0001; // Account for floating point errors
+            }
+            
+            // Display feedback
+            if (isCorrect) {
+                feedbackEl.textContent = 'Correct! Well done.';
+                feedbackEl.className = 'feedback correct';
+                
+                // Move to next puzzle after a delay
+                setTimeout(() => {
+                    currentPuzzle++;
+                    if (currentPuzzle > totalPuzzles) {
+                        currentLevel++;
+                        currentPuzzle = 1;
+                    }
+                    updateProgress();
+                    generatePuzzle();
+                }, 1500);
+            } else {
+                feedbackEl.textContent = 'Incorrect. Try again!';
+                feedbackEl.className = 'feedback incorrect';
+                
+                // Highlight the equation in red
+                equationEl.style.color = '#dc3545';
+                setTimeout(() => {
+                    equationEl.style.color = '';
+                }, 1000);
+            }
+        }
+        
+        // Get multi-digit value from slots
+        function getMultiDigitValue(prefix) {
+            let value = '';
+            const slots = document.querySelectorAll(`[id^="slot-${prefix}"]`);
+            
+            slots.forEach(slot => {
+                if (slot.children.length > 0) {
+                    value += slot.children[0].textContent;
+                }
+            });
+            
+            return value ? parseInt(value) : 0;
+        }
+        
+        // Reset the current puzzle
+        function resetPuzzle() {
+            filledSlots = {};
+            generatePuzzle();
+        }
+        
+        // Update progress bar
+        function updateProgress() {
+            const progress = ((currentPuzzle - 1) / totalPuzzles) * 100;
+            progressBarEl.style.width = `${progress}%`;
+        }
+        
+        // Utility function to get divisors of a number
+        function getDivisors(n) {
+            const divisors = [];
+            for (let i = 1; i <= n; i++) {
+                if (n % i === 0) divisors.push(i);
+            }
+            return divisors;
+        }
+        
+        // Utility function to shuffle an array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // Add two fractions
+        function addFractions(frac1, frac2) {
+            const numerator = frac1.numerator * frac2.denominator + frac2.numerator * frac1.denominator;
+            const denominator = frac1.denominator * frac2.denominator;
+            const gcdVal = gcd(numerator, denominator);
+            
+            return {
+                numerator: numerator / gcdVal,
+                denominator: denominator / gcdVal
+            };
+        }
+        
+        // Subtract two fractions
+        function subtractFractions(frac1, frac2) {
+            const numerator = frac1.numerator * frac2.denominator - frac2.numerator * frac1.denominator;
+            const denominator = frac1.denominator * frac2.denominator;
+            const gcdVal = gcd(Math.abs(numerator), denominator);
+            
+            return {
+                numerator: numerator / gcdVal,
+                denominator: denominator / gcdVal
+            };
+        }
+        
+        // Greatest common divisor
+        function gcd(a, b) {
+            return b === 0 ? a : gcd(b, a % b);
+        }
+        
+        // Drag and drop functions
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+        
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+        
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(data);
+            
+            // Only allow dropping if the slot is empty
+            if (ev.target.children.length === 0 && ev.target.classList.contains('number-slot')) {
+                const clone = draggedElement.cloneNode(true);
+                clone.removeAttribute('draggable');
+                clone.removeAttribute('ondragstart');
+                clone.style.cursor = 'default';
+                clone.style.margin = '0';
+                ev.target.appendChild(clone);
+                
+                // Record the filled slot
+                const slotId = ev.target.id;
+                filledSlots[slotId] = parseInt(clone.textContent);
+            }
+        }
+    </script>
+</body>
+</html>
